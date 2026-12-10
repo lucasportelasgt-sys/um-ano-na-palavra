@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F1">
+<meta name="description" content="A Bíblia inteira, um dia de cada vez.">
+<title>Um Ano na Palavra</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Um Ano na Palavra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Conta (só na versão paga: aparece quando config.js tem o endereço do Supabase) -->
+<main id="conta" class="page welcome hide">
+  <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+  <h1>Um Ano na Palavra</h1>
+  <p class="tagline">A Bíblia inteira, um dia de cada vez.</p>
+  <div class="card">
+    <p class="conta-msg hide" id="contaMsg" role="alert"></p>
+
+    <form data-vista="entrar" id="formEntrar" class="hide" novalidate>
+      <h2>Entrar</h2>
+      <label class="field-label" for="entrarEmail">E-mail</label>
+      <input type="email" id="entrarEmail" autocomplete="email" inputmode="email" required>
+      <label class="field-label" for="entrarSenha">Senha</label>
+      <input type="password" id="entrarSenha" autocomplete="current-password" required>
+      <button class="btn-main" id="entrarBtn" type="submit">Entrar</button>
+      <button class="link-btn" type="button" data-ir="esqueci">Esqueci minha senha</button>
+      <p class="conta-alt">Primeira vez aqui? <button class="link-btn" type="button" data-ir="criar">Criar conta</button></p>
+    </form>
+
+    <form data-vista="criar" id="formCriar" class="hide" novalidate>
+      <h2>Criar conta</h2>
+      <fieldset class="choice">
+        <legend class="field-label">Como prefere ser recebido(a)?</legend>
+        <div class="saud-opts">
+          <label class="opt"><input type="radio" name="saudacao" value="Bem-vindo"><strong>Bem-vindo</strong></label>
+          <label class="opt"><input type="radio" name="saudacao" value="Bem-vinda"><strong>Bem-vinda</strong></label>
+        </div>
+      </fieldset>
+      <label class="field-label" for="criarEmail">E-mail</label>
+      <input type="email" id="criarEmail" autocomplete="email" inputmode="email" required>
+      <p class="choice-hint">Use o mesmo e-mail da compra na Hotmart. É por ele que liberamos o seu acesso.</p>
+      <label class="field-label" for="criarSenha">Senha (pelo menos 8 caracteres)</label>
+      <input type="password" id="criarSenha" autocomplete="new-password" minlength="8" required>
+      <label class="field-label" for="criarSenha2">Repita a senha</label>
+      <input type="password" id="criarSenha2" autocomplete="new-password" minlength="8" required>
+      <label class="aceite"><input type="checkbox" id="criarAceite"><span>Tenho 18 anos ou mais, li e aceito os <a href="legal/termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="legal/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>.</span></label>
+      <label class="aceite"><input type="checkbox" id="criarConsinto"><span>Concordo com o uso dos meus dados para criar e manter minha conta, sabendo que usar um aplicativo da Bíblia pode indicar a minha religião.</span></label>
+      <button class="btn-main" id="criarBtn" type="submit">Criar conta</button>
+      <p class="conta-alt">Já tem conta? <button class="link-btn" type="button" data-ir="entrar">Entrar</button></p>
+    </form>
+
+    <div data-vista="confirme" class="hide">
+      <h2>Confirme o seu e-mail</h2>
+      <p>Enviamos um link para <strong id="confirmeEmail"></strong>. Abra o e-mail, toque no link e o app abre já liberado. Se não chegar em alguns minutos, confira a caixa de spam.</p>
+      <button class="btn-main" type="button" data-ir="entrar">Já confirmei, entrar</button>
+      <button class="btn-soft" id="reenviarBtn" type="button">Reenviar e-mail</button>
+    </div>
+
+    <form data-vista="esqueci" id="formEsqueci" class="hide" novalidate>
+      <h2>Criar uma senha nova</h2>
+      <p>Digite o seu e-mail. Enviaremos um link para você criar uma senha nova.</p>
+      <label class="field-label" for="esqueciEmail">E-mail</label>
+      <input type="email" id="esqueciEmail" autocomplete="email" inputmode="email" required>
+      <button class="btn-main" id="esqueciBtn" type="submit">Enviar link</button>
+      <button class="link-btn" type="button" data-ir="entrar">Voltar</button>
+    </form>
+
+    <form data-vista="novaSenha" id="formNovaSenha" class="hide" novalidate>
+      <h2>Nova senha</h2>
+      <label class="field-label" for="novaSenha">Senha nova (pelo menos 8 caracteres)</label>
+      <input type="password" id="novaSenha" autocomplete="new-password" minlength="8" required>
+      <button class="btn-main" id="novaSenhaBtn" type="submit">Salvar senha</button>
+    </form>
+
+    <div data-vista="semAssinatura" class="hide">
+      <h2 id="semAssinTitulo">Compra não encontrada</h2>
+      <p id="semAssinTexto"></p>
+      <button class="btn-main" id="assinarBtn" type="button">Comprar acesso</button>
+      <button class="btn-soft" id="verificarBtn" type="button">Já paguei, verificar de novo</button>
+      <button class="link-btn" type="button" data-sair>Entrar com outro e-mail</button>
+    </div>
+
+    <div data-vista="semInternet" class="hide">
+      <h2>Sem internet</h2>
+      <p>Para abrir o app pela primeira vez neste aparelho, é preciso estar conectado. Depois ele funciona sem internet.</p>
+      <button class="btn-main" id="tentarBtn" type="button">Tentar de novo</button>
+    </div>
+  </div>
+</main>
+
+<!-- Primeiro uso -->
+<main id="welcome" class="page welcome hide">
+  <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+  <h1>Um Ano na Palavra</h1>
+  <p class="tagline">A Bíblia inteira, um dia de cada vez.</p>
+  <div class="card">
+    <h2 id="welcomeTitle">Bem-vindo(a)!</h2>
+    <p id="welcomeText">Escolha como você quer ler a Bíblia. Se quiser, dá para trocar depois, em Ajustes.</p>
+
+    <fieldset class="choice">
+      <legend class="field-label">O que ler a cada dia?</legend>
+      <div id="methodOpts"></div>
+    </fieldset>
+
+    <fieldset class="choice" id="rhythmChoice">
+      <legend class="field-label">Em quanto tempo você quer ler a Bíblia?</legend>
+      <div id="rhythmOpts"></div>
+    </fieldset>
+
+    <label class="field-label" for="startInput">Data de início do plano</label>
+    <input type="date" id="startInput">
+    <button class="btn-main" id="startBtn" type="button">Começar</button>
+    <button class="btn-soft hide" id="cancelPlanBtn" type="button">Cancelar</button>
+  </div>
+</main>
+
+<!-- Aba Hoje -->
+<main id="tab-hoje" class="page hide">
+  <div class="brand">
+    <svg aria-hidden="true"><use href="#logo"/></svg>
+    <span>Um Ano na Palavra</span>
+  </div>
+
+  <section class="card" aria-label="Dia do plano">
+    <div class="daynav">
+      <button class="navbtn" id="prev" type="button" aria-label="Dia anterior"><svg class="icon"><use href="#i-left"/></svg></button>
+      <div class="daytitle">
+        <h1 id="dayN"></h1>
+        <p id="dayD"></p>
+      </div>
+      <button class="navbtn" id="next" type="button" aria-label="Próximo dia"><svg class="icon"><use href="#i-right"/></svg></button>
+    </div>
+    <button class="today-link hide" id="todayBtn" type="button">Ir para hoje</button>
+    <div class="bar" role="progressbar" aria-label="Progresso do ano" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+    <p class="stats" id="stats"></p>
+  </section>
+
+  <div class="notice hide" id="notice"></div>
+
+  <div class="readings" id="readings"></div>
+  <p class="hint audio-nota hide" id="audioNota">Áudio em NVI</p>
+
+  <div class="allok hide" id="allOk" role="status">
+    <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+    <span>Leitura de hoje concluída! Glória a Deus.</span>
+  </div>
+
+  <button class="btn-main" id="devoBtn" type="button">
+    <svg class="icon" aria-hidden="true"><use href="#i-devo"/></svg>
+    <span id="devoBtnText">Devocional de hoje</span>
+  </button>
+
+  <p class="so-leitura hide" id="soLeitura"></p>
+
+  <p class="verse-foot">
+    <q>Lâmpada para os meus pés é a tua palavra e luz para o meu caminho.</q>
+    <span>Salmos 119:105</span>
+  </p>
+</main>
+
+<!-- Aba Devocional -->
+<main id="tab-devocional" class="page hide">
+  <div class="devo-head">
+    <button class="navbtn" id="devoPrev" type="button" aria-label="Devocional do dia anterior"><svg class="icon"><use href="#i-left"/></svg></button>
+    <p class="label devo-day" id="devoLabel"></p>
+    <button class="navbtn" id="devoNext" type="button" aria-label="Devocional do próximo dia"><svg class="icon"><use href="#i-right"/></svg></button>
+  </div>
+  <article class="card devo" id="devo"></article>
+</main>
+
+<div class="player hide" id="player">
+  <div class="player-inner">
+    <button class="play" id="playBtn" type="button" aria-label="Ouvir devocional"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <div class="player-body">
+      <div class="player-top">
+        <span class="player-title">Ouvir devocional</span>
+        <span class="player-time"><span id="tNow">0:00</span> / <span id="tTotal">--:--</span></span>
+      </div>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Posição do áudio" disabled>
+      <p class="player-note hide" id="playerNote" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<!-- Aba Bíblia -->
+<main id="tab-biblia" class="page hide">
+  <div class="biblia-topo">
+    <button class="navbtn hide" id="bibliaVoltar" type="button" aria-label="Voltar para a lista de livros"><svg class="icon"><use href="#i-left"/></svg></button>
+    <h1 class="page-title" id="bibliaTitulo">Bíblia</h1>
+  </div>
+  <div id="bibliaContinuar"></div>
+  <div id="bibliaLista">
+    <label class="sr-only" for="bibliaBusca">Buscar livro</label>
+    <input type="search" id="bibliaBusca" placeholder="Buscar livro (ex.: João 3)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="bibliaLivros"></div>
+  </div>
+  <div class="caps hide" id="bibliaCaps"></div>
+  <p class="hint biblia-versao" id="bibliaVersao"></p>
+</main>
+
+<!-- Aba Progresso: quadro Jornada -->
+<main id="tab-progresso" class="page hide">
+  <h1 class="page-title">Jornada</h1>
+  <section class="card">
+    <div class="jornada">
+      <div class="anel">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#F3E6CF" stroke-width="3.4"/>
+          <circle id="anel" cx="18" cy="18" r="15.9155" fill="none" stroke="#B8873B" stroke-width="3.4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 18 18)"/>
+        </svg>
+        <strong id="anelPct">0%</strong>
+      </div>
+      <div>
+        <p class="j-dia" id="jDia"></p>
+        <p class="j-lendo" id="jLendo"></p>
+      </div>
+    </div>
+    <button class="btn-main hide" id="recomecarBtn" type="button">Recomeçar</button>
+
+    <h2 class="label section-label j-titulo" id="jSemana"></h2>
+    <div class="dias" id="jDias"></div>
+
+    <h2 class="label section-label j-titulo">Livros</h2>
+    <ul class="lvs" id="jLivros"></ul>
+
+    <button class="today-link" id="verTodosBtn" type="button" aria-expanded="false" aria-controls="todosDias">Ver todos os dias</button>
+    <div class="todos hide" id="todosDias"></div>
+  </section>
+</main>
+
+<!-- Aba Ajustes -->
+<main id="tab-ajustes" class="page hide">
+  <h1 class="page-title">Ajustes</h1>
+
+  <section class="card setting hide" id="contaSection">
+    <h2 class="label section-label">Sua conta</h2>
+    <p class="info" id="contaEmail"></p>
+    <p class="hint" id="contaValidade"></p>
+    <button class="btn-soft" id="sairBtn" type="button">Sair da conta</button>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Plano de leitura</h2>
+    <p class="info" id="planInfo"></p>
+    <p class="hint">Ao trocar, o progresso deste plano fica guardado e volta se você escolher ele de novo.</p>
+    <button class="btn-soft" id="changePlanBtn" type="button">Trocar plano</button>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Versão da Bíblia</h2>
+    <p class="hint">Muda os botões Ler e Ouvir e a aba Bíblia. O devocional continua o mesmo.</p>
+    <div id="versaoOpts"></div>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Data de início</h2>
+    <label class="sr-only" for="startEdit">Data de início do plano</label>
+    <input type="date" id="startEdit">
+    <button class="btn-soft" id="saveStartBtn" type="button">Salvar data</button>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Marcar dias já feitos</h2>
+    <p class="hint">Para trazer o que você já leu antes. Marca tudo do dia 1 até o dia escolhido.</p>
+    <label class="field-label" for="markUntil">Até o dia</label>
+    <input type="number" id="markUntil" min="1" max="365" inputmode="numeric">
+    <button class="btn-soft" id="markBtn" type="button">Marcar como concluídos</button>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Backup do progresso</h2>
+    <p class="hint">O progresso fica guardado só neste aparelho. De vez em quando, salve uma cópia (por exemplo, no Google Drive ou no iCloud).</p>
+    <p class="info" id="backupInfo"></p>
+    <button class="btn-soft" id="exportBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Salvar backup</button>
+    <button class="btn-soft" id="importBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Restaurar backup</button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hide">
+    <p class="info" id="importMsg" role="status"></p>
+  </section>
+
+  <section class="card setting" id="audioSection">
+    <h2 class="label section-label">Ouvir sem internet</h2>
+    <p class="hint">O app já guarda sozinho o áudio de hoje e dos próximos 2 dias. Aqui você baixa os dos próximos 7 dias, para ouvir sem internet.</p>
+    <p class="info" id="audioInfo"></p>
+    <button class="btn-soft" id="audioBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-listen"/></svg>Baixar áudios</button>
+  </section>
+
+  <section class="card setting">
+    <h2 class="label section-label">Instalar na tela inicial</h2>
+    <details>
+      <summary>No iPhone</summary>
+      <ol>
+        <li>Abra o app no <strong>Safari</strong>.</li>
+        <li>Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).</li>
+        <li>Escolha <strong>Adicionar à Tela de Início</strong> e toque em <strong>Adicionar</strong>.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>No Android</summary>
+      <ol>
+        <li>Abra o app no <strong>Chrome</strong>.</li>
+        <li>Toque no menu (os três pontinhos, no canto de cima).</li>
+        <li>Escolha <strong>Instalar app</strong> (ou <strong>Adicionar à tela inicial</strong>).</li>
+      </ol>
+    </details>
+  </section>
+</main>
+
+<nav class="tabbar hide" id="tabbar" aria-label="Navegação">
+  <div class="tabbar-inner">
+    <button class="tab" type="button" data-tab="hoje"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Hoje</button>
+    <button class="tab" type="button" data-tab="devocional"><svg class="icon" aria-hidden="true"><use href="#i-devo"/></svg>Devocional</button>
+    <button class="tab" type="button" data-tab="biblia"><svg class="icon" aria-hidden="true"><use href="#i-read"/></svg>Bíblia</button>
+    <button class="tab" type="button" data-tab="progresso"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Progresso</button>
+    <button class="tab" type="button" data-tab="ajustes"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Ajustes</button>
+  </div>
+</nav>
+
+<!-- Ícones (desenhados em linha, sem biblioteca externa) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 112 112">
+    <rect width="112" height="112" rx="30" fill="#B8873B"/>
+    <g stroke="#FFF6E6" stroke-width="3.5" stroke-linecap="round" fill="none">
+      <path d="M56 26v8M38 32l4 6M74 32l-4 6M28 46l7 3M84 46l-7 3"/>
+      <path d="M40 58a16 16 0 0 1 32 0"/>
+      <path d="M22 62c11-4 23-3 34 5c11-8 23-9 34-5v24c-11-4-23-3-34 5c-11-8-23-9-34-5z" fill="#FFF6E6" stroke="#FFF6E6"/>
+      <path d="M56 67v24" stroke="#B8873B"/>
+    </g>
+  </symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+  <symbol id="i-read" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.1 9 1 3-2.1 6-2.3 9-1V19c-3-1.3-6-1.1-9 1-3-2.1-6-2.3-9-1z"/><path d="M12 6.5V20"/></symbol>
+  <symbol id="i-listen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4.5 19.5h15"/></symbol>
+  <symbol id="i-sun"viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2.5M5.2 6.2l1.6 1.6M18.8 6.2l-1.6 1.6M2.5 13H5M19 13h2.5"/><path d="M7 16a5 5 0 0 1 10 0"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-devo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h11.5A2.5 2.5 0 0 1 19 6v14.5H7.5A2.5 2.5 0 0 1 5 18z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M12 6.5v6M9.5 9h5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+</svg>
+
+<script src="config.js"></script>
+<script src="conta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
