@@ -6,7 +6,7 @@
    novidade e baixa os arquivos novos.
    ============================================================ */
 
-const VERSAO = "v21";
+const VERSAO = "v22";
 const CACHE_APP = "app-" + VERSAO;
 
 // tudo o que o app precisa para abrir sem internet (os áudios ficam de fora:

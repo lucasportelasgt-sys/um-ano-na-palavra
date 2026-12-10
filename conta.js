@@ -86,7 +86,7 @@ const Conta = (() => {
   function traduzir(e) {
     if (!(e instanceof ErroApi)) return "Não consegui falar com o servidor. Confira a internet e tente de novo.";
     const m = (e.message + " " + e.codigo).toLowerCase();
-    if (m.includes("invalid login") || m.includes("invalid_credentials") || m.includes("invalid_grant")) return "E-mail ou senha não conferem.";
+    if (m.includes("invalid login") || m.includes("invalid_credentials") || m.includes("invalid_grant")) return "E-mail ou senha não conferem. Se é a sua primeira vez aqui, toque em Criar minha conta: a senha da Hotmart não vale no app.";
     if (m.includes("not confirmed")) return "Falta confirmar o e-mail. Abra o link que enviamos para você.";
     if (m.includes("already registered") || m.includes("user_already_exists")) return "Este e-mail já tem conta. Use Entrar.";
     if (m.includes("password") && (m.includes("6") || m.includes("8") || m.includes("weak") || m.includes("short"))) return "A senha precisa ter pelo menos 8 caracteres.";
@@ -193,8 +193,10 @@ const Conta = (() => {
 
   function ligarBotoes() {
     const val = (id) => $c(id).value.trim();
-    const ir = (vista) => () => mostrar(vista);
-    document.querySelectorAll("#conta [data-ir]").forEach((b) => (b.onclick = ir(b.dataset.ir)));
+    document.querySelectorAll("#conta [data-ir]").forEach((b) => (b.onclick = () => {
+      if (b.dataset.ir === "criar" && !val("criarEmail")) $c("criarEmail").value = val("entrarEmail");
+      mostrar(b.dataset.ir);
+    }));
 
     $c("formEntrar").onsubmit = (ev) => {
       ev.preventDefault();
@@ -247,7 +249,7 @@ const Conta = (() => {
       ocupado($c("esqueciBtn"), async () => {
         try {
           await api("/auth/v1/recover?redirect_to=" + encodeURIComponent(voltarPara()), { metodo: "POST", corpo: { email: val("esqueciEmail").toLowerCase() } });
-          mostrar("entrar", "Se houver uma conta com esse e-mail, enviamos um link para criar uma senha nova. Confira também o spam.");
+          mostrar("entrar", "Se esse e-mail já tem conta no app, enviamos um link para criar uma senha nova. Confira também o spam. Se acabou de comprar e nunca entrou, toque em Criar minha conta.");
         } catch (e) { mostrar("esqueci", traduzir(e)); }
       });
     };
